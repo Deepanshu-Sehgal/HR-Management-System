@@ -16,6 +16,7 @@ import page from "./Slices/PageSlice";
 import pipeline from "./Slices/PipelineSlice";
 import interview from "./Slices/InterviewSlice";
 import onboarding from "./Slices/OnboardingSlice";
+import offboarding from "./Slices/OffboardingSlice";
 import ticket from "./Slices/TicketSlice";
 import offer from "./Slices/OfferSlice";
 import recruitmentAnalytics from "./Slices/RecruitmentAnalyticsSlice";
@@ -45,6 +46,7 @@ export const store = configureStore({
     pipeline: pipeline,
     interview: interview,
     onboarding: onboarding,
+    offboarding: offboarding,
     ticket: ticket,
     offer: offer,
     recruitmentAnalytics: recruitmentAnalytics,
