@@ -20,6 +20,7 @@ import ticket from "./Slices/TicketSlice";
 import offer from "./Slices/OfferSlice";
 import recruitmentAnalytics from "./Slices/RecruitmentAnalyticsSlice";
 import celebrations from "./Slices/CelebrationSlice";
+import leaveBalance from "./Slices/LeaveBalanceSlice";
 import { CandidateApi } from "./Services/CandidateApi";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { EmployeeApi } from "./Services/EmployeeApi";
@@ -48,6 +49,7 @@ export const store = configureStore({
     offer: offer,
     recruitmentAnalytics: recruitmentAnalytics,
     celebrations: celebrations,
+    leaveBalance: leaveBalance,
     [CandidateApi.reducerPath]: CandidateApi.reducer,
     [EmployeeApi.reducerPath]: EmployeeApi.reducer,
     [LeaveApi.reducerPath]: LeaveApi.reducer,

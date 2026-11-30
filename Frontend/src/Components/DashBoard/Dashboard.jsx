@@ -28,6 +28,7 @@ const Dashboard = () => {
     "/dashboard/employees": "Employees",
     "/dashboard/attendance": "Attendance",
     "/dashboard/leaves": "Leaves",
+    "/dashboard/leave-balances": "Leave Balances",
     "/dashboard/onboarding": "Employee Onboarding",
     "/dashboard/celebrations": "Employee Celebrations",
     "/dashboard/helpdesk": "HR Helpdesk",
@@ -171,6 +172,24 @@ const Dashboard = () => {
             )}
             <img src={Shine} alt="Leaves" className={dash.icon} />
             Leaves
+          </Link>
+          <Link
+            to="/dashboard/leave-balances"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/leave-balances" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/leave-balances" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Signal}
+              alt="Leave Balances"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/leave-balances" ? dash.activeIcon : ""
+              }`}
+            />
+            Leave Balances
           </Link>
           <Link
             to="/dashboard/onboarding"
