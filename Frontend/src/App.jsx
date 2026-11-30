@@ -16,6 +16,7 @@ import Recruitment from "./Components/Pages/Recruitment";
 import Pipeline from "./Components/Pages/Pipeline";
 import Onboarding from "./Components/Pages/Onboarding";
 import Celebrations from "./Components/Pages/Celebrations";
+import LeaveBalances from "./Components/Pages/LeaveBalances";
 import Helpdesk from "./Components/Pages/Helpdesk";
 import RecruitmentAnalytics from "./Components/Pages/RecruitmentAnalytics";
 import Announcements from "./Components/Pages/Announcements";
@@ -50,6 +51,7 @@ function App() {
           <Route path="employees" element={<Employees />} />
           <Route path="attendance" element={<Attendance />} />
           <Route path="leaves" element={<Leaves />} />
+          <Route path="leave-balances" element={<LeaveBalances />} />
           <Route path="departments" element={<Departments />} />
           <Route path="performance" element={<PerformanceReviews />} />
           <Route path="payroll" element={<Payroll />} />

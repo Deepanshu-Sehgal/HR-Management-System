@@ -30,6 +30,8 @@ const offerController = require("./controllers/offerController");
 const recruitmentAnalyticsRoutes = require("./routes/recruitmentAnalyticsRoutes");
 const celebrationRoutes = require("./routes/celebrationRoutes");
 const celebrationController = require("./controllers/celebrationController");
+const leaveBalanceRoutes = require("./routes/leaveBalanceRoutes");
+const leaveBalanceController = require("./controllers/leaveBalanceController");
 const cors = require("cors");
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -135,6 +137,7 @@ app.use("/api/tickets", ticketRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/recruitment-analytics", recruitmentAnalyticsRoutes);
 app.use("/api/celebrations", celebrationRoutes);
+app.use("/api/leave-balances", leaveBalanceRoutes);
 app.use("/api/attendance-analytics", attendanceAnalyticsRoutes);
 app.use("/api/reports", reportRoutes);
 
@@ -194,8 +197,12 @@ if (sweepMinutes > 0) {
     documentController.runExpiryReminderSweep().catch((err) =>
       logger.error(`Scheduled document expiry sweep failed: ${err.message}`)
     );
+    // Accrue monthly leave for employees not yet accrued this month.
+    leaveBalanceController.runMonthlyAccrual().catch((err) =>
+      logger.error(`Scheduled leave accrual failed: ${err.message}`)
+    );
   }, sweepMinutes * 60 * 1000);
   logger.info(
-    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry sweep scheduled every ${sweepMinutes} minute(s)`
+    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual sweep scheduled every ${sweepMinutes} minute(s)`
   );
 }
