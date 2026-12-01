@@ -36,6 +36,8 @@ const offboardingRoutes = require("./routes/offboardingRoutes");
 const offboardingController = require("./controllers/offboardingController");
 const probationRoutes = require("./routes/probationRoutes");
 const probationController = require("./controllers/probationController");
+const assetRoutes = require("./routes/assetRoutes");
+const assetController = require("./controllers/assetController");
 const cors = require("cors");
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -144,6 +146,7 @@ app.use("/api/celebrations", celebrationRoutes);
 app.use("/api/leave-balances", leaveBalanceRoutes);
 app.use("/api/offboarding", offboardingRoutes);
 app.use("/api/probations", probationRoutes);
+app.use("/api/assets", assetRoutes);
 app.use("/api/attendance-analytics", attendanceAnalyticsRoutes);
 app.use("/api/reports", reportRoutes);
 
@@ -215,8 +218,12 @@ if (sweepMinutes > 0) {
     probationController.runProbationReminderSweep().catch((err) =>
       logger.error(`Scheduled probation reminder sweep failed: ${err.message}`)
     );
+    // Remind HR about assigned company assets past their return due date.
+    assetController.runAssetReminderSweep().catch((err) =>
+      logger.error(`Scheduled asset reminder sweep failed: ${err.message}`)
+    );
   }, sweepMinutes * 60 * 1000);
   logger.info(
-    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual + offboarding reminder + probation reminder sweep scheduled every ${sweepMinutes} minute(s)`
+    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual + offboarding reminder + probation reminder + asset reminder sweep scheduled every ${sweepMinutes} minute(s)`
   );
 }

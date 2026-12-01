@@ -17,6 +17,7 @@ import Pipeline from "./Components/Pages/Pipeline";
 import Onboarding from "./Components/Pages/Onboarding";
 import Offboarding from "./Components/Pages/Offboarding";
 import Probation from "./Components/Pages/Probation";
+import Assets from "./Components/Pages/Assets";
 import Celebrations from "./Components/Pages/Celebrations";
 import LeaveBalances from "./Components/Pages/LeaveBalances";
 import Helpdesk from "./Components/Pages/Helpdesk";
@@ -63,6 +64,7 @@ function App() {
           <Route path="onboarding" element={<Onboarding />} />
           <Route path="offboarding" element={<Offboarding />} />
           <Route path="probation" element={<Probation />} />
+          <Route path="assets" element={<Assets />} />
           <Route path="celebrations" element={<Celebrations />} />
           <Route path="helpdesk" element={<Helpdesk />} />
           <Route path="announcements" element={<Announcements />} />
