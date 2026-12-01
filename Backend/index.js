@@ -32,6 +32,10 @@ const celebrationRoutes = require("./routes/celebrationRoutes");
 const celebrationController = require("./controllers/celebrationController");
 const leaveBalanceRoutes = require("./routes/leaveBalanceRoutes");
 const leaveBalanceController = require("./controllers/leaveBalanceController");
+const offboardingRoutes = require("./routes/offboardingRoutes");
+const offboardingController = require("./controllers/offboardingController");
+const probationRoutes = require("./routes/probationRoutes");
+const probationController = require("./controllers/probationController");
 const cors = require("cors");
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -138,6 +142,8 @@ app.use("/api/offers", offerRoutes);
 app.use("/api/recruitment-analytics", recruitmentAnalyticsRoutes);
 app.use("/api/celebrations", celebrationRoutes);
 app.use("/api/leave-balances", leaveBalanceRoutes);
+app.use("/api/offboarding", offboardingRoutes);
+app.use("/api/probations", probationRoutes);
 app.use("/api/attendance-analytics", attendanceAnalyticsRoutes);
 app.use("/api/reports", reportRoutes);
 
@@ -201,8 +207,16 @@ if (sweepMinutes > 0) {
     leaveBalanceController.runMonthlyAccrual().catch((err) =>
       logger.error(`Scheduled leave accrual failed: ${err.message}`)
     );
+    // Remind HR about exits past their last working day with clearance pending.
+    offboardingController.runOffboardingReminderSweep().catch((err) =>
+      logger.error(`Scheduled offboarding reminder sweep failed: ${err.message}`)
+    );
+    // Remind HR about probations reaching their end date (confirm / extend).
+    probationController.runProbationReminderSweep().catch((err) =>
+      logger.error(`Scheduled probation reminder sweep failed: ${err.message}`)
+    );
   }, sweepMinutes * 60 * 1000);
   logger.info(
-    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual sweep scheduled every ${sweepMinutes} minute(s)`
+    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual + offboarding reminder + probation reminder sweep scheduled every ${sweepMinutes} minute(s)`
   );
 }
