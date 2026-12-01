@@ -31,6 +31,7 @@ const Dashboard = () => {
     "/dashboard/leave-balances": "Leave Balances",
     "/dashboard/onboarding": "Employee Onboarding",
     "/dashboard/offboarding": "Employee Offboarding",
+    "/dashboard/probation": "Probation Tracking",
     "/dashboard/celebrations": "Employee Celebrations",
     "/dashboard/helpdesk": "HR Helpdesk",
     "/dashboard/ai-assistant": "AI Assistant",
@@ -227,6 +228,24 @@ const Dashboard = () => {
               }`}
             />
             Offboarding
+          </Link>
+          <Link
+            to="/dashboard/probation"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/probation" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/probation" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Signal}
+              alt="Probation"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/probation" ? dash.activeIcon : ""
+              }`}
+            />
+            Probation
           </Link>
           <Link
             to="/dashboard/celebrations"
