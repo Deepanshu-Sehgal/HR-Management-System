@@ -30,3 +30,7 @@ test is done.
 | `broken_r.R` | R | Missing `)` on `paste`/`c` calls |
 | `broken_perl.pl` | Perl | Missing semicolon; unclosed list; missing brace |
 | `broken_scala.scala` | Scala | Missing `)` on `println`/`List`; unclosed object brace |
+| `broken_c.c` | C | Missing `)` on `printf`; unclosed array; malformed for-loop |
+| `broken_haskell.hs` | Haskell | Unterminated string; unclosed list literal |
+| `broken_elixir.ex` | Elixir | Missing `)` on `IO.puts`; missing `end` for function |
+| `broken_groovy.groovy` | Groovy | Missing `)` on `println`; unclosed list literal |

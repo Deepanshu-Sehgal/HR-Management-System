@@ -27,6 +27,7 @@ const Dashboard = () => {
     "/dashboard/recruitment-analytics": "Recruitment Analytics",
     "/dashboard/employees": "Employees",
     "/dashboard/attendance": "Attendance",
+    "/dashboard/attendance-alerts": "Attendance Alerts",
     "/dashboard/leaves": "Leaves",
     "/dashboard/leave-balances": "Leave Balances",
     "/dashboard/onboarding": "Employee Onboarding",
@@ -163,6 +164,24 @@ const Dashboard = () => {
             )}
             <img src={Signal} alt="Attendance" className={dash.icon} />
             Attendance
+          </Link>
+          <Link
+            to="/dashboard/attendance-alerts"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/attendance-alerts" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/attendance-alerts" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Notifications}
+              alt="Attendance Alerts"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/attendance-alerts" ? dash.activeIcon : ""
+              }`}
+            />
+            Attendance Alerts
           </Link>
           <Link
             to="/dashboard/leaves"
