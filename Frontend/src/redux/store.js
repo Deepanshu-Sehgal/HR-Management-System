@@ -20,6 +20,7 @@ import offboarding from "./Slices/OffboardingSlice";
 import probation from "./Slices/ProbationSlice";
 import asset from "./Slices/AssetSlice";
 import attendanceAlert from "./Slices/AttendanceAlertSlice";
+import training from "./Slices/TrainingSlice";
 import ticket from "./Slices/TicketSlice";
 import offer from "./Slices/OfferSlice";
 import recruitmentAnalytics from "./Slices/RecruitmentAnalyticsSlice";
@@ -53,6 +54,7 @@ export const store = configureStore({
     probation: probation,
     asset: asset,
     attendanceAlert: attendanceAlert,
+    training: training,
     ticket: ticket,
     offer: offer,
     recruitmentAnalytics: recruitmentAnalytics,
