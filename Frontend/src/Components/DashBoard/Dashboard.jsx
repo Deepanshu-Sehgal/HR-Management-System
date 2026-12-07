@@ -38,6 +38,7 @@ const Dashboard = () => {
     "/dashboard/work-authorizations": "Contracts & Visas",
     "/dashboard/celebrations": "Employee Celebrations",
     "/dashboard/helpdesk": "HR Helpdesk",
+    "/dashboard/policy-acknowledgements": "Policy Acknowledgements",
     "/dashboard/ai-assistant": "AI Assistant",
     "/dashboard/hr-management": "HR Management",
   };
@@ -356,6 +357,24 @@ const Dashboard = () => {
             )}
             <img src={Work} alt="HR Management" className={dash.icon} />
             HR Management
+          </Link>
+          <Link
+            to="/dashboard/policy-acknowledgements"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/policy-acknowledgements" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/policy-acknowledgements" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Work}
+              alt="Policies"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/policy-acknowledgements" ? dash.activeIcon : ""
+              }`}
+            />
+            Policies
           </Link>
           <Link
             to="/dashboard/helpdesk"

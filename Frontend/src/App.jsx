@@ -21,6 +21,7 @@ import Assets from "./Components/Pages/Assets";
 import AttendanceAlerts from "./Components/Pages/AttendanceAlerts";
 import Trainings from "./Components/Pages/Trainings";
 import WorkAuthorizations from "./Components/Pages/WorkAuthorizations";
+import PolicyAcknowledgements from "./Components/Pages/PolicyAcknowledgements";
 import Celebrations from "./Components/Pages/Celebrations";
 import LeaveBalances from "./Components/Pages/LeaveBalances";
 import Helpdesk from "./Components/Pages/Helpdesk";
@@ -71,6 +72,7 @@ function App() {
           <Route path="attendance-alerts" element={<AttendanceAlerts />} />
           <Route path="trainings" element={<Trainings />} />
           <Route path="work-authorizations" element={<WorkAuthorizations />} />
+          <Route path="policy-acknowledgements" element={<PolicyAcknowledgements />} />
           <Route path="celebrations" element={<Celebrations />} />
           <Route path="helpdesk" element={<Helpdesk />} />
           <Route path="announcements" element={<Announcements />} />

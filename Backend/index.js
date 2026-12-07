@@ -44,6 +44,8 @@ const trainingRoutes = require("./routes/trainingRoutes");
 const trainingController = require("./controllers/trainingController");
 const workAuthorizationRoutes = require("./routes/workAuthorizationRoutes");
 const workAuthorizationController = require("./controllers/workAuthorizationController");
+const policyAckRoutes = require("./routes/policyAckRoutes");
+const policyAckController = require("./controllers/policyAckController");
 const cors = require("cors");
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -156,6 +158,7 @@ app.use("/api/assets", assetRoutes);
 app.use("/api/attendance-alerts", attendanceAlertRoutes);
 app.use("/api/trainings", trainingRoutes);
 app.use("/api/work-authorizations", workAuthorizationRoutes);
+app.use("/api/policy-ack", policyAckRoutes);
 app.use("/api/attendance-analytics", attendanceAnalyticsRoutes);
 app.use("/api/reports", reportRoutes);
 
@@ -243,8 +246,12 @@ if (sweepMinutes > 0) {
     workAuthorizationController.runExpiryReminderSweep().catch((err) =>
       logger.error(`Scheduled work authorization sweep failed: ${err.message}`)
     );
+    // Re-nudge employees who haven't acknowledged published policies.
+    policyAckController.runPolicyReminderSweep().catch((err) =>
+      logger.error(`Scheduled policy acknowledgement sweep failed: ${err.message}`)
+    );
   }, sweepMinutes * 60 * 1000);
   logger.info(
-    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual + offboarding reminder + probation reminder + asset reminder + attendance alert + training reminder + work authorization sweep scheduled every ${sweepMinutes} minute(s)`
+    `Pipeline SLA + offer expiry + ticket escalation + celebration + document expiry + leave accrual + offboarding reminder + probation reminder + asset reminder + attendance alert + training reminder + work authorization + policy acknowledgement sweep scheduled every ${sweepMinutes} minute(s)`
   );
 }
