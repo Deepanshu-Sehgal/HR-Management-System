@@ -27,12 +27,14 @@ const Dashboard = () => {
     "/dashboard/recruitment-analytics": "Recruitment Analytics",
     "/dashboard/employees": "Employees",
     "/dashboard/attendance": "Attendance",
+    "/dashboard/attendance-alerts": "Attendance Alerts",
     "/dashboard/leaves": "Leaves",
     "/dashboard/leave-balances": "Leave Balances",
     "/dashboard/onboarding": "Employee Onboarding",
     "/dashboard/offboarding": "Employee Offboarding",
     "/dashboard/probation": "Probation Tracking",
     "/dashboard/assets": "Asset Tracking",
+    "/dashboard/trainings": "Training & Compliance",
     "/dashboard/celebrations": "Employee Celebrations",
     "/dashboard/helpdesk": "HR Helpdesk",
     "/dashboard/ai-assistant": "AI Assistant",
@@ -165,6 +167,24 @@ const Dashboard = () => {
             Attendance
           </Link>
           <Link
+            to="/dashboard/attendance-alerts"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/attendance-alerts" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/attendance-alerts" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Notifications}
+              alt="Attendance Alerts"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/attendance-alerts" ? dash.activeIcon : ""
+              }`}
+            />
+            Attendance Alerts
+          </Link>
+          <Link
             to="/dashboard/leaves"
             className={`${dash.menuItem} ${
               location.pathname === "/dashboard/leaves" ? dash.active : ""
@@ -265,6 +285,24 @@ const Dashboard = () => {
               }`}
             />
             Assets
+          </Link>
+          <Link
+            to="/dashboard/trainings"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/trainings" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/trainings" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Shine}
+              alt="Training"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/trainings" ? dash.activeIcon : ""
+              }`}
+            />
+            Training
           </Link>
           <Link
             to="/dashboard/celebrations"

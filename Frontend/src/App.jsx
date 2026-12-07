@@ -18,6 +18,8 @@ import Onboarding from "./Components/Pages/Onboarding";
 import Offboarding from "./Components/Pages/Offboarding";
 import Probation from "./Components/Pages/Probation";
 import Assets from "./Components/Pages/Assets";
+import AttendanceAlerts from "./Components/Pages/AttendanceAlerts";
+import Trainings from "./Components/Pages/Trainings";
 import Celebrations from "./Components/Pages/Celebrations";
 import LeaveBalances from "./Components/Pages/LeaveBalances";
 import Helpdesk from "./Components/Pages/Helpdesk";
@@ -65,6 +67,8 @@ function App() {
           <Route path="offboarding" element={<Offboarding />} />
           <Route path="probation" element={<Probation />} />
           <Route path="assets" element={<Assets />} />
+          <Route path="attendance-alerts" element={<AttendanceAlerts />} />
+          <Route path="trainings" element={<Trainings />} />
           <Route path="celebrations" element={<Celebrations />} />
           <Route path="helpdesk" element={<Helpdesk />} />
           <Route path="announcements" element={<Announcements />} />
