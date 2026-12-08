@@ -39,6 +39,7 @@ const Dashboard = () => {
     "/dashboard/celebrations": "Employee Celebrations",
     "/dashboard/helpdesk": "HR Helpdesk",
     "/dashboard/policy-acknowledgements": "Policy Acknowledgements",
+    "/dashboard/review-cycles": "Review Cycles",
     "/dashboard/ai-assistant": "AI Assistant",
     "/dashboard/hr-management": "HR Management",
   };
@@ -341,6 +342,24 @@ const Dashboard = () => {
               }`}
             />
             Celebrations
+          </Link>
+          <Link
+            to="/dashboard/review-cycles"
+            className={`${dash.menuItem} ${
+              location.pathname === "/dashboard/review-cycles" ? dash.active : ""
+            }`}
+          >
+            {location.pathname === "/dashboard/review-cycles" && (
+              <img src={Leftmenu} alt="Selected" className={dash.leftBar} />
+            )}
+            <img
+              src={Signal}
+              alt="Review Cycles"
+              className={`${dash.icon} ${
+                location.pathname === "/dashboard/review-cycles" ? dash.activeIcon : ""
+              }`}
+            />
+            Review Cycles
           </Link>
         </div>
 
