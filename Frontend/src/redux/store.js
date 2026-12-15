@@ -23,6 +23,7 @@ import attendanceAlert from "./Slices/AttendanceAlertSlice";
 import training from "./Slices/TrainingSlice";
 import workAuth from "./Slices/WorkAuthorizationSlice";
 import policyAck from "./Slices/PolicyAckSlice";
+import reviewCycle from "./Slices/ReviewCycleSlice";
 import ticket from "./Slices/TicketSlice";
 import offer from "./Slices/OfferSlice";
 import recruitmentAnalytics from "./Slices/RecruitmentAnalyticsSlice";
@@ -59,6 +60,7 @@ export const store = configureStore({
     training: training,
     workAuth: workAuth,
     policyAck: policyAck,
+    reviewCycle: reviewCycle,
     ticket: ticket,
     offer: offer,
     recruitmentAnalytics: recruitmentAnalytics,
