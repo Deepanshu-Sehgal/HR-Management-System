@@ -2,14 +2,18 @@ const path = require("path");
 const fs = require("fs");
 const Leave = require("../models/Leave");
 const { sendEmail } = require("../utils/email");
+const { displayRange, parseRange, leavesOnDay, withTeamOverlaps } = require("../utils/leaveDates");
 
 
 exports.getLeaveData = async (req, res) => {
   try {
-    const body = req.body;
-    console.log(body, "status filtered data");
-    const leave = await Leave.find(body);
-    res.status(200).json(leave);
+    const requests = await Leave.find(req.body).lean();
+    if (req.body.status !== "Pending" || !requests.length) return res.json(requests);
+
+    const approved = await Leave.find({ status: "Approved" })
+      .select("name department email leavedate")
+      .lean();
+    res.json(withTeamOverlaps(requests, approved));
   } catch (error) {
     console.error("Error fetching leave data:", error);
     res.status(500).json({ message: "Internal Server Error" });
@@ -17,23 +21,10 @@ exports.getLeaveData = async (req, res) => {
 };
 
 
-function reverseDate(date) {
-  if (!date) return "";
-  const [year, month, day] = date.split("-");
-  return `${day}/${month}/${year}`;
-}
-
-
 exports.createLeave = async (req, res) => {
   try {
-    console.log(req.body);
-    console.log(req.files);
     const { name, department, leavedate1, leavedate2, reason } = req.body;
-    let finalleavedate = leavedate1;
-
-    if (finalleavedate != leavedate2) {
-      finalleavedate = `${leavedate1} - ${leavedate2}`;
-    }
+    const leavedate = displayRange(leavedate1, leavedate2);
 
     const resumeFile = req.files["resume"] ? req.files["resume"][0] : null;
     const imageFile = req.files["image"] ? req.files["image"][0] : null;
@@ -54,11 +45,11 @@ exports.createLeave = async (req, res) => {
     fs.renameSync(imageFile.path, imagePath);
 
     const datee = new Date().toLocaleDateString();
-    const leaveEmail = req.user?.email || req.body.email || "";
+    const leaveEmail = req.user.role === "employee" ? req.user.email : req.body.email;
     const newLeave = new Leave({
       name,
       department,
-      leavedate: reverseDate(finalleavedate),
+      leavedate,
       date: datee,
       reason,
       status: "Pending",
@@ -74,8 +65,8 @@ exports.createLeave = async (req, res) => {
         await sendEmail({
           to: leaveEmail,
           subject: "Leave Request Submitted",
-          text: `Your leave request for ${reverseDate(finalleavedate)} has been submitted and is currently pending approval.`,
-          html: `<p>Hello ${name},</p><p>Your leave request for <strong>${reverseDate(finalleavedate)}</strong> has been submitted successfully and is pending approval.</p><p>Reason: ${reason}</p>`,
+          text: `Your leave request for ${leavedate} has been submitted and is currently pending approval.`,
+          html: `<p>Hello ${name},</p><p>Your leave request for <strong>${leavedate}</strong> has been submitted successfully and is pending approval.</p><p>Reason: ${reason}</p>`,
         });
       } catch (emailError) {
         console.error("Leave email notification failed:", emailError);
@@ -131,10 +122,14 @@ exports.updateLeave = async (req, res) => {
 
 exports.filterbydate = async (req, res) => {
   try {
-    const body = req.body;
-    console.log(body, "body of filtered data");
-    const leave = await Leave.find(body);
-    res.status(200).json(leave);
+    const range = parseRange(req.body.date);
+    if (!range || range.start !== range.end) {
+      return res.status(400).json({ message: "Select a valid calendar date" });
+    }
+    const approved = await Leave.find({ status: "Approved" })
+      .select("name department image leavedate")
+      .lean();
+    res.json(leavesOnDay(approved, range.start));
   } catch (error) {
     console.error("Error fetching leave records:", error);
     res.status(500).json({ message: "Internal Server Error" });

@@ -1,163 +1,87 @@
-import React, { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ReusableTable from "../Reusables/ReusableTable";
-import {
-  File,
-  Search,
-  Profile,
-  CalenderEvent,
-  leavesdownload,
-} from "../../assets";
+import { Search, leavesdownload } from "../../assets";
 import styles from "./Leaves.module.css";
 import PopupForm from "../Reusables/PopupForm";
 import { useDispatch, useSelector } from "react-redux";
 import { changeLeaveWorking } from "../../redux/Slices/LeaveSlice";
 import {
   useAddUserMutation,
-  useGetUsersbydateMutation,
-  useGetUsersMutation,
+  useGetLeavesByDateQuery,
+  useGetLeavesQuery,
   useUpdateUserMutation,
   useGetLeaveSummaryQuery,
 } from "../../redux/Services/LeaveApi";
 
+const uploads = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/api\/?$/, "/uploads");
+const photo = (image) => `${uploads}/${encodeURIComponent(image)}`;
+
+function getCurrentDate() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
 const Leaves = () => {
+  const calendarPanel = useRef(null);
   const [selectedStatus, setSelectedStatus] = useState("Pending");
   const [searchTerm, setSearchTerm] = useState("");
-  const [leaveData, setLeave] = useState([]);
-  const [selectedDate, setSelectedDate] = useState(""); // State for selected date
-  const dateInputRef = useRef(null);
+  const [overlapsOnly, setOverlapsOnly] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(getCurrentDate);
   const [isPopupOpen, setPopupOpen] = useState(false);
-  const [datedata, setDatedata] = useState([]);
+  const [reviewComment, setReviewComment] = useState("");
   const statusOptions = ["Rejected", "Pending", "Approved"];
+  const { currentData: leaveData = [], isError, isFetching } = useGetLeavesQuery(selectedStatus);
+  const calendar = useGetLeavesByDateQuery(selectedDate, { skip: !selectedDate });
+  const { data: leaveSummary } = useGetLeaveSummaryQuery();
+  const [addUser, { error: saveError, isLoading: saving, reset }] = useAddUserMutation();
+  const [updateUser, { isError: updateFailed }] = useUpdateUserMutation();
+  const { status, id, working } = useSelector((state) => state.leave);
+  const dispatch = useDispatch();
 
-  const getCurrentDate = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+  useEffect(() => {
+    if (!working) return;
+    dispatch(changeLeaveWorking(false));
+    const body = { status };
+    if (reviewComment.trim()) body.reviewComment = reviewComment.trim();
+    updateUser({ idd: id, body }).then((result) => {
+      if (!result.error) setReviewComment("");
+    });
+  }, [working, dispatch, status, reviewComment, updateUser, id]);
+
+  const handleSaveLeave = async (formData) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(formData)) body.append(key, value);
+    const result = await addUser(body);
+    if (!result.error) setPopupOpen(false);
   };
-  function reverseDate(date) {
-    if (!date) return "";
-    const [year, month, day] = date.split("-");
-    return `${day}/${month}/${year}`;
-  }
-  const [getUsersbydate, { isErrorr, isLoadingg }] =
-    useGetUsersbydateMutation();
-  async function fetchfilterdata() {
-    try {
-      const body = {
-        date: reverseDate(selectedDate),
-      };
 
-      const response = await getUsersbydate(body);
+  const handleStatusChange = (event) => {
+    setSelectedStatus(event.target.value);
+    setOverlapsOnly(false);
+  };
 
-      setDatedata(response.data);
-    } catch (error) {
-      console.error("Error fetching candidates:", error);
+  const showOverlap = (day) => {
+    setSelectedDate(day);
+    const panel = calendarPanel.current;
+    panel.scrollTop = 0;
+    const container = panel.offsetParent;
+    if (panel.offsetTop < container.scrollTop ||
+        panel.offsetTop + 180 > container.scrollTop + container.clientHeight) {
+      container.scrollTop = panel.offsetTop;
     }
-  }
-
-  // Set current date as default on load
-  useEffect(() => {
-    setSelectedDate(getCurrentDate());
-    fetchfilterdata();
-  }, []);
-  useEffect(() => {
-    fetchfilterdata();
-  }, [selectedDate]);
-
-  const handleDateChange = (e) => {
-    setSelectedDate(e.target.value);
   };
 
-  // Open date picker when calendar icon is clicked
-  const openDatePicker = () => {
-    dateInputRef.current.showPicker(); // Trigger date picker
-  };
-  const handleAddNewClick = () => setPopupOpen(true);
   const columns = [
     { header: " ", accessor: "profile" },
     { header: "Name", accessor: "name" },
     { header: "Email", accessor: "email" },
-    { header: "Date", accessor: "leavedate" },
+    { header: "Date", accessor: "dates" },
     { header: "Reason", accessor: "reason" },
     { header: "Status", accessor: "status" },
     { header: "Docs", accessor: "resume" },
   ];
-  const [getUsers, { isError, isLoading }] = useGetUsersMutation();
-  const { data: leaveSummary, isLoading: summaryLoading } = useGetLeaveSummaryQuery();
-
-  const fetchCandidates = async () => {
-    try {
-      const body = {
-        status: selectedStatus,
-      };
-      console.log(" fetch data");
-      const response = await getUsers(body);
-
-      setLeave(response.data);
-    } catch (error) {
-      console.error("Error fetching candidates:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchCandidates();
-  }, [selectedStatus]);
-  const statusVal = useSelector((state) => state.leave.status);
-  const idd = useSelector((state) => state.leave.id);
-  const working = useSelector((state) => state.leave.working);
-  const dispatch = useDispatch();
-  const [reviewComment, setReviewComment] = useState("");
-  const [updateUser, { err, load }] = useUpdateUserMutation();
-  const handleUpdateCandidate = async () => {
-    try {
-      const body = {
-        status: statusVal,
-      };
-      if (reviewComment.trim()) {
-        body.reviewComment = reviewComment.trim();
-      }
-      const response = await updateUser({ idd, body });
-
-      fetchCandidates();
-      setReviewComment("");
-    } catch (error) {
-      console.log("NHK");
-      console.error("Error:", error);
-    }
-  };
-  if (working) {
-    handleUpdateCandidate();
-    dispatch(changeLeaveWorking(false));
-  }
-  const [addUser, { e, l }] = useAddUserMutation();
-  const handleSaveCandidate = async (formData) => {
-    const formDataToSend = new FormData();
-    for (const key in formData) {
-      formDataToSend.append(key, formData[key]);
-    }
-
-    console.log(formDataToSend, "form data of leave");
-    try {
-      const response = await addUser(formDataToSend);
-
-      fetchCandidates();
-      setPopupOpen(false);
-    } catch (error) {
-      console.error("Error:", error);
-    }
-  };
-  const handleStatusChange = (e) => setSelectedStatus(e.target.value);
-  const handleClosePopup = () => setPopupOpen(false);
-  const handleReviewCommentChange = (e) => setReviewComment(e.target.value);
-  const debounce = (func, delay) => {
-    let timer;
-    return (...args) => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => func(...args), delay);
-    };
-  };
 
   const handleDownloadResume = async (resumeFileName) => {
     const url = `/api/download-resume/${resumeFileName}`;
@@ -182,16 +106,11 @@ const Leaves = () => {
     }
   };
 
-  const debouncedSearch = useCallback(
-    debounce((term) => setSearchTerm(term), 300),
-    []
-  );
-
   const fields = [
     {
       name: "name",
       type: "text",
-      placeholder: "Candidate Name",
+      placeholder: "Employee name",
       required: true,
     },
     {
@@ -209,13 +128,13 @@ const Leaves = () => {
     {
       name: "leavedate1",
       type: "date",
-      placeholder: "Date",
+      placeholder: "Start date",
       required: true,
     },
     {
       name: "leavedate2",
       type: "date",
-      placeholder: "Date",
+      placeholder: "End date",
       required: true,
     },
     {
@@ -238,13 +157,43 @@ const Leaves = () => {
     },
   ];
 
-  console.log(leaveData, "Candidate resume");
-  const updatedTableData = leaveData.map((candidate, index) => ({
+  const query = searchTerm.trim().toLowerCase();
+  const matches = leaveData.filter((row) =>
+    [row.name, row.department, row.reason, row.status, row.email].some((value) =>
+      value?.toLowerCase().includes(query)
+    )
+  );
+  const overlapping = matches.filter((row) => row.teamOverlaps?.length);
+  const filteredTableData = (overlapsOnly ? overlapping : matches).map((candidate) => ({
     ...candidate,
-    profile: (
+    dates: (
+      <span className={styles.dates}>
+        {candidate.leavedate}
+        {candidate.teamOverlaps === null && <small>Overlap check unavailable</small>}
+        {candidate.teamOverlaps?.length > 0 && (
+          <details className={styles.overlap} key={candidate._id}>
+            <summary>
+              {candidate.teamOverlaps.length} team overlap{candidate.teamOverlaps.length === 1 ? "" : "s"}
+            </summary>
+            <strong>{candidate.department} · Approved leave</strong>
+            {candidate.teamOverlaps.map((overlap, index) => (
+              <button
+                key={index}
+                type="button"
+                title="Show the first shared day in the leave calendar"
+                onClick={() => showOverlap(overlap.start)}
+              >
+                {overlap.name} · {overlap.dates} ↗
+              </button>
+            ))}
+          </details>
+        )}
+      </span>
+    ),
+    profile: candidate.image && (
       <img
-        src={`http://localhost:5000/uploads/${candidate.image}`}
-        alt="Profile"
+        src={photo(candidate.image)}
+        alt=""
         style={{ height: "30px", width: "30px", borderRadius: "20px" }}
         className={styles.profileImg}
       />
@@ -259,17 +208,6 @@ const Leaves = () => {
     ),
   }));
 
-  const filteredTableData = updatedTableData.filter((row) => {
-    const lowerSearch = searchTerm.toLowerCase();
-    return (
-      row.name?.toLowerCase().includes(lowerSearch) ||
-      row.department?.toLowerCase().includes(lowerSearch) ||
-      row.reason?.toLowerCase().includes(lowerSearch) ||
-      row.status?.toLowerCase().includes(lowerSearch)
-    );
-  });
-
-  console.log(datedata, "leaves updated data");
   return (
     <div className={styles.container}>
       <div className={styles.navbar}>
@@ -288,7 +226,7 @@ const Leaves = () => {
           <input
             type="text"
             value={reviewComment}
-            onChange={handleReviewCommentChange}
+            onChange={(event) => setReviewComment(event.target.value)}
             placeholder="Review comment"
             className={styles.commentInput}
           />
@@ -300,11 +238,11 @@ const Leaves = () => {
             <input
               type="text"
               placeholder="Search"
-              onChange={(e) => debouncedSearch(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className={styles.searchInput}
             />
           </div>
-          <button className={styles.addButton} onClick={handleAddNewClick}>
+          <button className={styles.addButton} onClick={() => setPopupOpen(true)}>
             Add New Leave
           </button>
         </div>
@@ -329,6 +267,25 @@ const Leaves = () => {
         </div>
       </div>
 
+      {updateFailed && <p role="alert">Could not update the request. Please try again.</p>}
+      {isError && <p role="alert">Could not load leave requests. Check your HR access and try again.</p>}
+      {selectedStatus === "Pending" && !isError && (
+        <div className={styles.coverage}>
+          <label>
+            <input
+              type="checkbox"
+              checked={overlapsOnly}
+              onChange={(event) => setOverlapsOnly(event.target.checked)}
+            />
+            Only show team overlaps ({overlapping.length})
+          </label>
+          <span>Checks approved leave in the same department. You can still approve these requests.</span>
+        </div>
+      )}
+      {isFetching && <p role="status">Loading leave requests…</p>}
+      {!isFetching && !isError && !filteredTableData.length && (
+        <p role="status">No matching leave requests.</p>
+      )}
       <div className={styles.content}>
         <div className={styles.leftSection}>
           <div className={styles.tableContainer}>
@@ -340,65 +297,64 @@ const Leaves = () => {
           </div>
         </div>
 
-        <div className={styles.rightSection}>
+        <div className={styles.rightSection} ref={calendarPanel}>
           <div className={styles.calendar}>
-            <h2 className={styles.calendarTitle}>Leave Calendar</h2>
+            <h2 className={styles.calendarTitle}>Approved leave</h2>
             <div className={styles.calendarControls}>
-              <button
-                className={styles.todayButton}
-                onClick={() => {
-                  setSelectedDate(getCurrentDate());
-                }}
-              >
+              <button className={styles.todayButton} onClick={() => setSelectedDate(getCurrentDate())}>
                 Today
               </button>
-              <div className={styles.calendarInputWrapper}>
-                <img
-                  src={CalenderEvent}
-                  alt="calendar icon"
-                  className={styles.customCalendarIcon}
-                  onClick={openDatePicker}
-                />
-                <input
-                  type="date"
-                  ref={dateInputRef}
-                  value={selectedDate}
-                  onChange={handleDateChange}
-                  min={getCurrentDate()}
-                  className={styles.calendarDateInput}
-                />
-              </div>
+              <input
+                type="date"
+                aria-label="Leave calendar date"
+                value={selectedDate}
+                onChange={(event) => setSelectedDate(event.target.value)}
+                className={styles.calendarDateInput}
+              />
             </div>
-            <div className={styles.entries}>
-              {datedata.length > 0 ? (
-                datedata.map((data, i) => (
-                  <div key={i} className={styles.calendarEntry}>
-                    <img
-                      src={`http://localhost:5000/uploads/${data.image}`}
-                      alt={data.name}
-                      className={styles.profileImage}
-                    />
+            <div aria-live="polite">
+              {!selectedDate ? (
+                <p className={styles.calendarEntry}>Select a date.</p>
+              ) : calendar.isFetching ? (
+                <p className={styles.calendarEntry}>Loading…</p>
+              ) : calendar.isError ? (
+                <p className={styles.calendarEntry}>Could not load the calendar.</p>
+              ) : calendar.currentData?.length ? (
+                calendar.currentData.map((data) => (
+                  <div key={data._id} className={styles.calendarEntry}>
+                    {data.image && (
+                      <img src={photo(data.image)} alt="" className={styles.profileImage} />
+                    )}
                     <div>
-                      <p>{data.name}</p>
+                      <strong>{data.name}</strong>
                       <p>{data.department}</p>
                       <p>{data.leavedate}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className={styles.calendarEntry}>Nothing to Show</div>
+                <p className={styles.calendarEntry}>No approved leave on this date.</p>
               )}
             </div>
           </div>
         </div>
       </div>
-      <PopupForm
-        isOpen={isPopupOpen}
-        onClose={handleClosePopup}
-        title="Add New Leave"
-        fields={fields}
-        onSave={handleSaveCandidate}
-      />
+      {isPopupOpen && (
+        <PopupForm
+          isOpen={isPopupOpen}
+          onClose={() => {
+            if (saving) return;
+            reset();
+            setPopupOpen(false);
+          }}
+          title="Add New Leave"
+          fields={fields}
+          onSave={handleSaveLeave}
+          closeOnSave={false}
+          saving={saving}
+          saveError={saveError && (saveError.data?.errors?.[0]?.message || "Could not save leave. Please try again.")}
+        />
+      )}
     </div>
   );
 };

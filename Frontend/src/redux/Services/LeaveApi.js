@@ -4,28 +4,33 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 
 export const LeaveApi = createApi({
   reducerPath: "LeaveApi",
-  baseQuery: fetchBaseQuery({ baseUrl: API_BASE_URL }),
+  baseQuery: fetchBaseQuery({
+    baseUrl: API_BASE_URL,
+    prepareHeaders: (headers) => {
+      const token = localStorage.getItem("token");
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      return headers;
+    },
+  }),
+  keepUnusedDataFor: 0,
+  refetchOnFocus: true,
   tagTypes: ["LeaveApi"],
   endpoints: (builder) => {
     return {
-      getUsers: builder.mutation({
-        query: (data) => {
-          return {
-            url: "/employeeleavefilterbystatus",
-            method: "POST",
-            body: data,
-          };
-        },
+      getLeaves: builder.query({
+        query: (status) => ({
+          url: "/employeeleavefilterbystatus",
+          method: "POST",
+          body: { status },
+        }),
         providesTags: ["LeaveApi"],
       }),
-      getUsersbydate: builder.mutation({
-        query: (data) => {
-          return {
-            url: "/employeeleavefilter",
-            method: "POST",
-            body: data,
-          };
-        },
+      getLeavesByDate: builder.query({
+        query: (date) => ({
+          url: "/employeeleavefilter",
+          method: "POST",
+          body: { date },
+        }),
         providesTags: ["LeaveApi"],
       }),
       getLeaveSummary: builder.query({
@@ -69,10 +74,10 @@ export const LeaveApi = createApi({
 });
 
 export const {
-  useGetUsersMutation,
+  useGetLeavesQuery,
   useAddUserMutation,
   useDeleteUserMutation,
   useUpdateUserMutation,
-  useGetUsersbydateMutation,
+  useGetLeavesByDateQuery,
   useGetLeaveSummaryQuery,
 } = LeaveApi;
