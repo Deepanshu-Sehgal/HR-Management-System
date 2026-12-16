@@ -1,0 +1,25 @@
+pipeline {
+    agent any
+    stages {
+        stage('Test leave register') {
+            steps {
+                dir('category-examples') {
+                    sh '''
+                        python -m venv .venv
+                        .venv/bin/python -m pip install -r requirements-test.txt
+                        .venv/bin/python -m pytest
+                        npm ci --ignore-scripts
+                        npm test
+                    '''
+                }
+            }
+        }
+        stage('Build demo image') {
+            steps {
+                dir('category-examples') {
+                    sh 'docker build --tag leave-demo:local .'
+                }
+            }
+        }
+    }
+}

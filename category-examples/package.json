@@ -1,0 +1,18 @@
+{
+  "name": "hr-category-examples",
+  "private": true,
+  "scripts": {
+    "test": "jest --runInBand",
+    "playwright": "playwright test",
+    "cypress": "cypress run --browser chrome"
+  },
+  "jest": {
+    "roots": ["<rootDir>/testing", "<rootDir>/web"],
+    "testMatch": ["**/*.test.js"]
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "cypress": "15.5.0",
+    "jest": "30.2.0"
+  }
+}

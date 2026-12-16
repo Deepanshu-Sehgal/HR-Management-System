@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.venv/
+test-results/
+playwright-report/
+cypress/screenshots/
+cypress/videos/
+target/
+.terraform/
+*.tfstate*
+*.tfplan
+.tools/

@@ -40,6 +40,10 @@ In **Dashboard → Leaves → Pending**, select **Only show team overlaps** to f
 
 The check includes both start and end dates and excludes requests with the same employee email. Older records that retained only the first date are treated as single-day requests. Run `node --test Backend/test/leaveDates.test.js` from the repository root to check date handling and overlap detection.
 
+## Code category examples
+
+The [standalone leave register](category-examples/README.md) includes runnable examples of testing, DevOps, database access, observability, security and performance. It uses fictional data and has its own dependencies.
+
 ## 🛠 Tech Stack
 
 | Layer      | Technology              |
