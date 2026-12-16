@@ -12,6 +12,7 @@ An end-to-end Human Resource Management System developed using the MERN stack (M
 - 📤 Export Employee Data to CSV
 - 🕒 Attendance Tracking with In/Out Timings
 - 📅 Leave Management System
+- 🗓 Team leave overlap alerts and a daily calendar of approved leave
 - 💰 Payroll Generation and Salary Slips
 - 📊 HR Dashboard with Analytics and Reports
 - 🤝 Skill-Based Job Matching for open roles
@@ -32,6 +33,12 @@ An end-to-end Human Resource Management System developed using the MERN stack (M
 - 🔒 Audit Trail for HR actions and change history
 
 ---
+
+### Review overlapping leave
+
+In **Dashboard → Leaves → Pending**, select **Only show team overlaps** to find requests that share at least one day with approved leave in the same department. Expand the overlap count to see colleagues and shared dates. Select a colleague to open the calendar on the first shared day. Alerts are advisory and do not block approval.
+
+The check includes both start and end dates and excludes requests with the same employee email. Older records that retained only the first date are treated as single-day requests. Run `node --test Backend/test/leaveDates.test.js` from the repository root to check date handling and overlap detection.
 
 ## 🛠 Tech Stack
 

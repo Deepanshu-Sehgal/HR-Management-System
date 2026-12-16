@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import styles from "./PopupForm.module.css";
 import { Close, CloudUpload, dateblack, downArrow } from "../../assets";
 
-const PopupForm = ({ isOpen, onClose, title, fields, onSave }) => {
+const PopupForm = ({
+  isOpen, onClose, title, fields, onSave, saveError, saving = false, closeOnSave = true,
+}) => {
   const [formData, setFormData] = useState(() =>
     fields.reduce((acc, field) => {
       acc[field.name] = field.type === "file" ? null : "";
@@ -85,6 +87,7 @@ const PopupForm = ({ isOpen, onClose, title, fields, onSave }) => {
       return;
     }
     onSave(formData);
+    if (!closeOnSave) return;
     onClose();
     setFormData("");
   };
@@ -236,13 +239,14 @@ const PopupForm = ({ isOpen, onClose, title, fields, onSave }) => {
             </div>
           ))}
         </div>
+        {saveError && <p role="alert">{saveError}</p>}
         <div className={styles.buttonGroup}>
           <button
             className={styles.popupButton}
             onClick={handleSave}
-            disabled={!isFormValid}
+            disabled={!isFormValid || saving}
           >
-            Save
+            {saving ? "Saving…" : "Save"}
           </button>
         </div>
       </div>
