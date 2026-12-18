@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leave register</title>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui; background: #f5f5fa; color: #212035 }
+    main { max-width: 700px; margin: 8vh auto; padding: 24px }
+    h1 { margin: 4px 0 24px; letter-spacing: -0.04em }
+    label, small { color: #544881; font-weight: 600 }
+    select { margin-left: 8px; padding: 8px; font: inherit; border: 1px solid #aaa5bd; border-radius: 6px }
+    table { width: 100%; background: white; border-collapse: collapse }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e3dff2 }
+    th { background: #48308c; color: white }
+  </style>
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <small>HR demo · Sample data</small>
+    <h1>Leave register</h1>
+    <label>Status
+      <select id="status">
+        <option value="">All requests</option>
+        <option>Pending</option>
+        <option>Approved</option>
+      </select>
+    </label>
+    <p role="status" id="summary">Loading…</p>
+    <table aria-label="Leave requests">
+      <thead><tr><th>Employee</th><th>Status</th><th>Days</th></tr></thead>
+      <tbody id="requests"></tbody>
+    </table>
+  </main>
+</body>
+</html>

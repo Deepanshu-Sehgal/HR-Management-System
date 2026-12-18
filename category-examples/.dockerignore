@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!app.py
+!database.py
+!leave_policy.py
+!observability.py
+!performance.py
+!security.py
+!web/
+!web/**
