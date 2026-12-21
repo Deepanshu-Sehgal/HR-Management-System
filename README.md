@@ -12,7 +12,7 @@ An end-to-end Human Resource Management System developed using the MERN stack (M
 - 📤 Export Employee Data to CSV
 - 🕒 Attendance Tracking with In/Out Timings
 - 📅 Leave Management System
-- 🗓 Team leave overlap alerts and a daily calendar of approved leave
+- 🗓 Team leave overlap alerts, daily leave calendar and iCalendar export
 - 💰 Payroll Generation and Salary Slips
 - 📊 HR Dashboard with Analytics and Reports
 - 🤝 Skill-Based Job Matching for open roles
@@ -39,6 +39,14 @@ An end-to-end Human Resource Management System developed using the MERN stack (M
 In **Dashboard → Leaves → Pending**, select **Only show team overlaps** to find requests that share at least one day with approved leave in the same department. Expand the overlap count to see colleagues and shared dates. Select a colleague to open the calendar on the first shared day. Alerts are advisory and do not block approval.
 
 The check includes both start and end dates and excludes requests with the same employee email. Older records that retained only the first date are treated as single-day requests. Run `node --test Backend/test/leaveDates.test.js` from the repository root to check date handling and overlap detection.
+
+### Export approved leave
+
+In **Dashboard → Leaves**, choose **Approved**. Use **Search** to narrow the list by employee or department. Set **From** or **Through** to include requests that overlap that period, or leave both blank to include all matching dates. Select **Export calendar (.ics)** and import the downloaded file into your calendar.
+
+Each event includes the employee's name and full leave dates. Reasons, emails, documents and review comments stay out of the file. Requests with unreadable dates are counted and skipped. The file is a snapshot, so later approval changes do not sync automatically.
+
+Run `node --test Backend/test/leaveDates.test.js Frontend/test/leaveCalendar.test.js` from the repository root to check leave dates and calendar export.
 
 ## Code category examples
 

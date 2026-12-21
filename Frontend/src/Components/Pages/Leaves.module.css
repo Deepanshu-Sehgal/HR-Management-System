@@ -34,13 +34,68 @@
   gap: 10px;
 }
 
-.coverage {
+.coverage,
+.exportPanel {
   margin-bottom: 16px;
   padding: 12px 16px;
   background: #f6f3ff;
   border-radius: 12px;
   color: #524c63;
   font-size: 14px;
+}
+
+.exportControls,
+.exportControls label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #442487;
+  font-weight: 600;
+}
+
+.exportControls input,
+.exportControls button {
+  font: inherit;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.exportControls input {
+  background: white;
+  border: 1px solid #cec5e4;
+  color: #33284b;
+}
+
+.exportControls button {
+  cursor: pointer;
+  border: none;
+}
+
+.clearDates {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.exportButton {
+  margin-left: auto;
+  color: white;
+  background: #5932a1;
+}
+
+.exportButton:disabled {
+  background: #dcd6e8;
+  color: #5b536a;
+  cursor: not-allowed;
+}
+
+.exportPanel p {
+  margin: 8px 0 0;
+}
+
+.exportPanel [role="alert"] {
+  color: #9b2323;
 }
 
 .coverage label {
