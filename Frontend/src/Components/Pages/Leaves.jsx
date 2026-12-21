@@ -5,6 +5,7 @@ import styles from "./Leaves.module.css";
 import PopupForm from "../Reusables/PopupForm";
 import { useDispatch, useSelector } from "react-redux";
 import { changeLeaveWorking } from "../../redux/Slices/LeaveSlice";
+import { downloadLeaveCalendar, filterApprovedLeaves } from "../../utils/leaveCalendar";
 import {
   useAddUserMutation,
   useGetLeavesByDateQuery,
@@ -28,6 +29,8 @@ const Leaves = () => {
   const [selectedStatus, setSelectedStatus] = useState("Pending");
   const [searchTerm, setSearchTerm] = useState("");
   const [overlapsOnly, setOverlapsOnly] = useState(false);
+  const [from, setFrom] = useState("");
+  const [through, setThrough] = useState("");
   const [selectedDate, setSelectedDate] = useState(getCurrentDate);
   const [isPopupOpen, setPopupOpen] = useState(false);
   const [reviewComment, setReviewComment] = useState("");
@@ -60,6 +63,8 @@ const Leaves = () => {
   const handleStatusChange = (event) => {
     setSelectedStatus(event.target.value);
     setOverlapsOnly(false);
+    setFrom("");
+    setThrough("");
   };
 
   const showOverlap = (day) => {
@@ -164,7 +169,11 @@ const Leaves = () => {
     )
   );
   const overlapping = matches.filter((row) => row.teamOverlaps?.length);
-  const filteredTableData = (overlapsOnly ? overlapping : matches).map((candidate) => ({
+  const approved = selectedStatus === "Approved"
+    ? filterApprovedLeaves(matches, from, through)
+    : null;
+  const visible = approved?.visible ?? (overlapsOnly ? overlapping : matches);
+  const filteredTableData = visible.map((candidate) => ({
     ...candidate,
     dates: (
       <span className={styles.dates}>
@@ -213,6 +222,7 @@ const Leaves = () => {
       <div className={styles.navbar}>
         <div className={styles.leftSectionNav}>
           <select
+            aria-label="Leave status"
             value={selectedStatus}
             onChange={handleStatusChange}
             className={styles.statusDropdown}
@@ -282,8 +292,49 @@ const Leaves = () => {
           <span>Checks approved leave in the same department. You can still approve these requests.</span>
         </div>
       )}
+      {approved && !isError && (
+        <section className={styles.exportPanel} aria-label="Export approved leave">
+          <div className={styles.exportControls}>
+            <label>
+              From
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            </label>
+            <label>
+              Through
+              <input type="date" value={through} onChange={(e) => setThrough(e.target.value)} />
+            </label>
+            {(from || through) && (
+              <button
+                type="button"
+                className={styles.clearDates}
+                onClick={() => { setFrom(""); setThrough(""); }}
+              >
+                Clear dates
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.exportButton}
+              disabled={isFetching || !approved.events.length}
+              onClick={() => downloadLeaveCalendar(approved.events)}
+            >
+              Export calendar (.ics) · {approved.events.length}
+            </button>
+          </div>
+          {approved.invalid ? (
+            <p role="alert">The end date must be on or after the start date.</p>
+          ) : (
+            <p>Exports names and full leave dates for matching requests, including those partly within the date range.</p>
+          )}
+          {approved.skipped > 0 && (
+            <p role="status">
+              {approved.skipped} {approved.skipped === 1 ? "request has" : "requests have"} unusable dates and will be excluded from the calendar.
+            </p>
+          )}
+        </section>
+      )}
       {isFetching && <p role="status">Loading leave requests…</p>}
-      {!isFetching && !isError && !filteredTableData.length && (
+      {!isFetching && !isError && !approved?.invalid && !filteredTableData.length && (
         <p role="status">No matching leave requests.</p>
       )}
       <div className={styles.content}>

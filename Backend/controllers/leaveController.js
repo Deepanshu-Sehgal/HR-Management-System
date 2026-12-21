@@ -8,6 +8,12 @@ const { displayRange, parseRange, leavesOnDay, withTeamOverlaps } = require("../
 exports.getLeaveData = async (req, res) => {
   try {
     const requests = await Leave.find(req.body).lean();
+    if (req.body.status === "Approved") {
+      return res.json(requests.map((leave) => ({
+        ...leave,
+        calendarRange: parseRange(leave.leavedate),
+      })));
+    }
     if (req.body.status !== "Pending" || !requests.length) return res.json(requests);
 
     const approved = await Leave.find({ status: "Approved" })
