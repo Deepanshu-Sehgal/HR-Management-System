@@ -1,2 +1,2 @@
-def employee_status(active)
+def employee_status(active):
     return 'Active' if active else 'Inactive'
