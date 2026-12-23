@@ -1,4 +1,4 @@
-def legacy_balance(annual, used)
+def legacy_balance(annual, used):
     return annual - used
 
 def format_label(name):
